@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kavya and Suresh</title>
+<meta name="claude:search" content="A wedding page for Kavya and Suresh, made for phones and opened from a QR code at each table. Guests see the day's details and running order, swipe through photos, play a short quiz about the couple and check a leaderboard. Hot pink, marigold and plum, with hanging marigold garlands. Also called a wedding website or wedding trivia game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b8124f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rozha+One&display=swap">
+<style>
+:root{color-scheme:light;--pink:#b8124f;--deep:#8f0a3c;--gold:#ffb21e;--plum:#3d0a2a;--blush:#ffe1ea;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pink);color:var(--plum);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;padding-bottom:64px}
+h1,h2,h3,.big{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(38px,11vw,52px)}p{margin:0}[hidden]{display:none!important}
+section{padding:56px max(20px,calc(50vw - 270px))}
+button,.btn{font:700 18px/1.2 Mukta,system-ui,sans-serif;min-height:54px;border:0;border-radius:27px;padding:14px 28px;background:var(--gold);color:var(--plum);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:disabled{opacity:1;cursor:default}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.dark :focus-visible,.hero :focus-visible{outline-color:#fff}
+.note{font-size:14px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     EDIT THIS BLOCK. Everything guests read comes from here.
+     Anything left as "" shows as "to come".
+     ===================================================================== -->
+<script>
+const WEDDING = {
+  draft: true,                 // set to false when the details below are real
+
+  date: "",                    // "Saturday, 6 March 2027"
+  venue: "",                   // "The Garden Hall"
+  address: "",                 // full address; adds an Open in Maps link
+
+  story: "",                   // two or three sentences about how they got here
+
+  schedule: [                  // SAMPLE running order
+    { time: "6:00 pm",  what: "Doors and drinks" },
+    { time: "7:00 pm",  what: "Kavya and Suresh arrive" },
+    { time: "7:30 pm",  what: "Dinner is served" },
+    { time: "8:30 pm",  what: "Toasts" },
+    { time: "9:00 pm",  what: "Quiz winners announced" },
+    { time: "9:15 pm",  what: "Dance floor opens" }
+  ],
+
+  // Put photos next to this file and name them, e.g. src: "photo1.jpg"
+  photos: [
+    { src: "", art: "tea",  caption: "How they met" },
+    { src: "", art: "ring", caption: "The proposal" },
+    { src: "", art: "home", caption: "Life together" }
+  ],
+
+  // SAMPLE questions. answer is the position of the right option: 0 is the first.
+  quiz: [
+    { q: "Who said \u201cI love you\u201d first?", options: ["Kavya", "Suresh", "Both at once", "They still argue about it"], answer: 1, fact: "" },
+    { q: "Where was their first date?", options: ["A coffee shop", "The movies", "A long walk", "A friend\u2019s party"], answer: 0, fact: "" },
+    { q: "Who is more likely to be running late?", options: ["Kavya", "Suresh", "Both, always", "Neither, ever"], answer: 2, fact: "" },
+    { q: "Who does most of the cooking?", options: ["Kavya", "Suresh", "They take turns", "The delivery app"], answer: 3, fact: "" },
+    { q: "Who made the first move?", options: ["Kavya", "Suresh", "A mutual friend", "Their parents"], answer: 0, fact: "" },
+    { q: "Who picks the music in the car?", options: ["Kavya", "Suresh", "Whoever is driving", "The radio"], answer: 0, fact: "" },
+    { q: "Who cried first today?", options: ["Kavya", "Suresh", "A parent", "All of the above"], answer: 3, fact: "" }
+  ],
+
+  onePlayPerPhone: true,       // false lets people pass one phone around
+
+  // The shared leaderboard (Supabase, table "scores").
+  supabaseUrl: "https://lurtsqhrlhqgwiznphss.supabase.co",
+  supabaseKey: "sb_publishable_m_-6HOwZhRdkcsoCdLCGwA_xCnr9uwq"  // public by design; never put the secret key here
+};
+</script>
+
+<style>
+.strip{background:var(--plum);color:#fff;text-align:center;padding:8px 20px;font-size:14px;line-height:1.35}
+.hero{position:relative;min-height:calc(100svh - 64px);padding:0 20px 30px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;overflow:hidden;background:linear-gradient(#d01b5f,var(--pink) 60%,var(--deep))}
+#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>*:not(#curtain){position:relative}
+.hero h1{font-size:clamp(62px,19.5vw,104px);line-height:.9;padding-top:150px}
+.hero h1 i{display:block;font:600 21px/1.7 Mukta,system-ui,sans-serif}
+#rings{width:min(76vw,310px);height:auto;margin:12px 0 8px}
+.hero p{font-size:18px;max-width:20em;margin-bottom:18px}
+.hero .btn{width:min(100%,320px)}
+@media(max-height:660px){.hero h1{padding-top:112px;font-size:58px}#rings{width:200px}}
+</style>
+<div class="strip" id="strip" hidden>Preview: the running order and quiz are samples</div>
+<header class="hero" id="top">
+  <svg id="curtain" aria-hidden="true"></svg>
+  <h1>Kavya <i>and</i> Suresh</h1>
+  <svg id="rings" viewBox="0 0 310 170" role="img" aria-label="Two flower garlands linked together"></svg>
+  <p>Welcome. We&rsquo;re so happy you&rsquo;re here to celebrate with us.</p>
+  <a class="btn" href="#quiz">Play the quiz</a>
+</header>
+
+<style>
+#today{background:var(--gold)}
+.where{margin:22px 0 30px;display:grid;gap:14px}
+.where dt{font-size:15px;font-weight:600}.where dd{margin:0;font-size:22px;line-height:1.25;font-weight:700}
+.where a{color:inherit;font-size:17px;display:inline-block;padding:10px 0}
+#plan{list-style:none;margin:0;padding:0;border-top:2px solid var(--plum)}
+#plan li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid #3d0a2a55;align-items:baseline}
+#plan b{font-weight:600}#plan span{font-size:20px;font-weight:700;line-height:1.25}
+</style>
+<section id="today">
+  <h2>The celebration</h2>
+  <dl class="where">
+    <div><dt>When</dt><dd id="date"></dd></div>
+    <div><dt>Where</dt><dd id="venue"></dd></div>
+  </dl>
+  <ol id="plan"></ol>
+</section>
+
+<style>
+#couple{background:var(--blush);padding-inline:0}
+#couple>h2,#couple>p{padding-inline:max(20px,calc(50vw - 270px))}
+#story{margin-top:16px;font-size:18px}
+#reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px max(20px,calc(50vw - 270px)) 8px;scroll-padding-inline:max(20px,calc(50vw - 270px));scrollbar-width:none}
+#reel::-webkit-scrollbar{display:none}
+#reel figure{flex:0 0 min(78vw,340px);margin:0;scroll-snap-align:start}
+#reel img,#reel svg{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:170px 170px 14px 14px;background:var(--pink)}
+#reel figcaption{padding:12px 4px 0;font-size:19px;font-weight:700}
+#reel small{display:block;font-size:14px;font-weight:400}
+</style>
+<section id="couple">
+  <h2>The two of them</h2>
+  <p id="story"></p>
+  <div id="reel" tabindex="0" role="group" aria-label="Photos, swipe sideways"></div>
+</section>
+
+<style>
+#quiz{background:var(--plum);color:#fff;min-height:calc(100svh - 64px);display:flex;flex-direction:column}
+#quiz p{max-width:32em}
+#join{display:grid;gap:18px;margin-top:22px}
+label{font-weight:600;display:grid;gap:6px}
+input{font:600 20px/1.2 Mukta,system-ui,sans-serif;min-height:54px;width:100%;border:2px solid #fff;border-radius:14px;padding:12px 16px;background:#fff;color:var(--plum)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px}
+#err{color:var(--gold);font-weight:600}
+#play,#done{margin-top:6px;display:flex;flex-direction:column;flex:1}
+.bar{height:8px;border-radius:4px;background:#ffffff2e;margin:8px 0 26px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .3s}
+#ask{font-size:clamp(30px,8.4vw,40px);line-height:1.12;margin-bottom:24px;outline:0}
+#opts{display:grid;gap:12px}
+#opts button{justify-content:space-between;gap:12px;text-align:left;border-radius:16px;min-height:62px;background:#fff;color:var(--plum);padding:14px 18px}
+#opts small{font-size:14px;font-weight:700;flex:none}
+#opts button.right{background:var(--gold)}
+#opts button.wrong{background:#f3a9c2}
+#opts button.dim{background:#6b3f59;color:#fff}
+#say{margin:18px 0;min-height:1.5em;font-size:18px;font-weight:600}
+#next{margin-top:auto}
+#done .big{font-size:clamp(84px,28vw,130px);color:var(--gold);line-height:1}
+#done .btn,#done button{margin-top:18px}
+#sent{margin-top:10px}
+</style>
+<section id="quiz" class="dark">
+  <div id="intro">
+    <h2>How well do you know them?</h2>
+    <p style="margin-top:14px" id="rules"></p>
+    <form id="join" novalidate>
+      <div class="pair">
+        <label for="name">Your name<input id="name" maxlength="24" autocomplete="given-name" enterkeyhint="go" required></label>
+        <label for="table">Table<input id="table" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <p id="err" role="alert" hidden>Add your name so we can put you on the leaderboard.</p>
+      <button>Start</button>
+      <p class="note">Your name, table and score will show on the leaderboard for everyone here.</p>
+    </form>
+  </div>
+  <div id="play" hidden>
+    <p id="count"></p>
+    <div class="bar"><i id="fill"></i></div>
+    <h3 id="ask" tabindex="-1"></h3>
+    <div id="opts"></div>
+    <p id="say" role="status"></p>
+    <button id="next" hidden>Next question</button>
+  </div>
+  <div id="done" hidden>
+    <h2 id="cheer" tabindex="-1"></h2>
+    <p class="big" id="total"></p>
+    <p id="detail"></p>
+    <p id="sent" role="status"></p>
+    <button id="retry" hidden>Try sending again</button>
+    <a class="btn" href="#board">See the leaderboard</a>
+    <button id="again" hidden style="background:#fff">Pass the phone on</button>
+  </div>
+</section>
+
+<style>
+#board{background:var(--pink);color:#fff;min-height:70svh}
+#bnote{margin-top:12px}
+#podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-top:28px;text-align:center}
+#podium div{border-radius:14px 14px 0 0;background:var(--gold);color:var(--plum);padding:14px 6px;display:flex;flex-direction:column;justify-content:space-between}
+#podium b{font-size:18px;line-height:1.15;overflow-wrap:anywhere}#podium .big{font-size:40px}
+#podium .p1{min-height:190px}#podium .p2{min-height:156px;background:#ffcf73}#podium .p3{min-height:134px;background:#ffe0a3}
+#podium small{font-size:14px;font-weight:600}
+#rows{list-style:none;margin:0;padding:0;border-top:4px solid var(--gold)}
+#rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #ffffff40}
+#rows b{font-size:19px;overflow-wrap:anywhere;line-height:1.2}#rows small{display:block;font-size:14px;font-weight:400}
+#rows .pts{font-size:20px;font-weight:700}
+#rows .me{background:#fff;color:var(--plum);border-radius:12px;padding-inline:10px}
+footer{background:var(--deep);color:#fff;text-align:center;padding:36px 20px 44px}footer .big{font-size:30px}
+nav{position:fixed;inset:auto 0 0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 #3d0a2a33}
+nav a{min-height:64px;display:grid;place-items:center;color:var(--plum);text-decoration:none;font-weight:600;font-size:16px;border-top:4px solid transparent}
+nav a[aria-current]{border-color:var(--pink);color:var(--pink);font-weight:700}
+</style>
+<section id="board" class="dark">
+  <h2>Leaderboard</h2>
+  <p id="bnote" role="status"></p>
+  <div id="podium"></div>
+  <ol id="rows"></ol>
+</section>
+<footer><p class="big">Kavya and Suresh</p><p>Thank you for being here.</p></footer>
+<nav aria-label="Sections"><a href="#today">Details</a><a href="#couple">Couple</a><a href="#quiz">Quiz</a><a href="#board">Leaders</a></nav>
+
+<script>
+{
+const W = WEDDING, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('ks-' + k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem('ks-' + k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- flowers ---------- */
+const bloom = (r, n, wob) => {           // one ruffled ring of petals
+  let d = '';
+  for (let i = 0; i <= n * 8; i++) {
+    const a = i / (n * 8) * Math.PI * 2, q = r * (1 - wob + wob * Math.abs(Math.sin(a * n / 2)));
+    d += (i ? 'L' : 'M') + (q * Math.cos(a)).toFixed(1) + ' ' + (q * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+};
+const flower = (id, a, b, c, d) => `<symbol id="${id}" viewBox="-16 -16 32 32" overflow="visible">
+  <path d="${bloom(16,11,.16)}" fill="${a}"/><path d="${bloom(12,9,.18)}" fill="${b}"/>
+  <path d="${bloom(8,7,.2)}" fill="${c}"/><path d="${bloom(4,5,.25)}" fill="${d}"/></symbol>`;
+const defs = '<defs>' + flower('fo','#d9480f','#f76707','#ff8c1a','#d9480f') + flower('fy','#f08c00','#ffb21e','#ffd05c','#f08c00') + flower('fw','#f3c4d3','#ffe9f0','#fff','#ffd05c') + '</defs>';
+const at = (id, x, y, s) => `<use href="#${id}" x="${(x - s/2).toFixed(1)}" y="${(y - s/2).toFixed(1)}" width="${s}" height="${s}"/>`;
+const leaf = (x, y, r) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})" d="M0 0C7-9 20-9 28 0 20 7 7 7 0 0Z" fill="#2f7d3b"/>`;
+
+const curtain = $('curtain');
+let lastW = 0;
+const drawCurtain = () => {
+  const w = curtain.clientWidth, h = curtain.clientHeight;
+  if (!w || w === lastW) return;          // ignore address-bar height changes
+  lastW = w;
+  const n = Math.max(9, Math.round(w / 44) | 1), gap = w / (n - 1), s = 27;
+  let o = defs;
+  for (let i = 0; i < n; i++) {
+    const x = i * gap, e = Math.abs(i / (n - 1) * 2 - 1);
+    const len = 46 + Math.pow(e, 2.4) * h * .5 + (i % 2) * 22, k = Math.round(len / 21);
+    for (let j = 0; j < k; j++) o += at((i + (j / 3 | 0)) % 2 ? 'fo' : 'fy', x, j * 21 - 4, s);
+    const y = k * 21 - 8;
+    o += leaf(x, y, 62) + leaf(x, y, 118) + at('fw', x, y + 4, 22);
+  }
+  curtain.innerHTML = o;
+};
+const ro = new ResizeObserver(drawCurtain); ro.observe(curtain); drawCurtain();
+
+{ // two linked garlands: A over B at one crossing, under at the other
+  const ring = (cx, ids, from, to) => {
+    let o = ''; const n = 20;
+    for (let i = from; i < to; i++) {
+      const a = i / n * Math.PI * 2;
+      o += at(ids[i % ids.length], cx + 76 * Math.cos(a), 85 + 64 * Math.sin(a), 30);
+    }
+    return o;
+  };
+  $('rings').innerHTML = defs + ring(105, ['fo','fy'], 0, 20) + ring(205, ['fw','fw','fw','fo'], 0, 20) + ring(105, ['fo','fy'], 0, 5);
+}
+
+/* ---------- details ---------- */
+$('strip').hidden = !W.draft;
+$('date').textContent = W.date || 'Date to come';
+$('venue').textContent = W.venue || 'Venue to come';
+if (W.address) {
+  const p = document.createElement('p'), a = document.createElement('a');
+  p.style.fontSize = '17px'; p.style.fontWeight = 400; p.textContent = W.address;
+  a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(W.address);
+  a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open in Maps';
+  $('venue').append(p, a);
+}
+$('plan').innerHTML = W.schedule.map(s => `<li><b>${esc(s.time)}</b><span>${esc(s.what)}</span></li>`).join('');
+
+/* ---------- couple ---------- */
+$('story').textContent = W.story || 'Their story goes here: a few sentences on how Kavya and Suresh got to today.';
+const art = {
+  tea: `<rect width="320" height="400" fill="#f76707"/><circle cx="160" cy="190" r="120" fill="#ffb21e"/><rect y="290" width="320" height="110" fill="#8f0a3c"/>
+    <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M100 176q-14-18 0-36t0-36"/><path d="M220 176q-14-18 0-36t0-36"/></g>
+    <path d="M58 200h84l-10 108H68Z" fill="#ffe1ea"/><path d="M61 232h78l-7 76H68Z" fill="#b5651d"/><path d="M178 200h84l-10 108h-64Z" fill="#ffe1ea"/><path d="M181 232h78l-7 76h-64Z" fill="#b5651d"/>`,
+  ring: `<rect width="320" height="400" fill="#b8124f"/><circle cx="160" cy="180" r="130" fill="#d63a74"/><path d="M60 250h200v84q0 16-16 16H76q-16 0-16-16Z" fill="#3d0a2a"/><path d="M60 250h200v26H60Z" fill="#5d1a43"/>
+    <circle cx="160" cy="196" r="54" fill="none" stroke="#ffb21e" stroke-width="13"/><path d="M60 250h200v26H60Z" fill="#5d1a43"/><path d="M132 112l14-20h28l14 20-28 34Z" fill="#fff"/><path d="M132 112h56l-28 34Z" fill="#ffc9da"/>`,
+  home: `<rect width="320" height="400" fill="#3d0a2a"/><circle cx="222" cy="116" r="40" fill="#ffe1ea"/><path d="M0 320q160-46 320 0v80H0Z" fill="#8f0a3c"/><path d="M70 210h180v130H70Z" fill="#d63a74"/><path d="M48 214 160 128l112 86Z" fill="#f76707"/>
+    <path d="M136 340v-62a24 24 0 0 1 48 0v62Z" fill="#ffb21e"/><rect x="88" y="236" width="32" height="34" rx="4" fill="#ffd05c"/><rect x="200" y="236" width="32" height="34" rx="4" fill="#ffd05c"/>`
+};
+$('reel').innerHTML = W.photos.map(p => `<figure>${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy">`
+  : `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[p.art] || art.home}</svg>`}
+  <figcaption>${esc(p.caption)}${p.src ? '' : '<small>Photo to come</small>'}</figcaption></figure>`).join('');
+$('reel').addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (d) { e.preventDefault(); $('reel').scrollBy({ left: d * 300 }); }
+});
+
+/* ---------- leaderboard ---------- */
+const live = !!(W.supabaseUrl && W.supabaseKey);
+const api = W.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/scores', head = { apikey: W.supabaseKey, 'Content-Type': 'application/json' };
+const samples = [['Asha','4',700,41000],['Uncle Ravi','2',600,52000],['Meera','7',600,58000],['Dev','4',500,39000],['Nina','9',400,47000],['Tom','1',300,61000]]
+  .map((r, i) => ({ id: 's' + i, name: r[0], table_no: r[1], score: r[2], ms: r[3] }));
+const timed = (url, o = {}) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  return fetch(url, { ...o, signal: c.signal }).finally(() => clearTimeout(t));
+};
+let blocked = false;                     // true inside previews that forbid outside connections
+document.addEventListener('securitypolicyviolation', e => {
+  if (!live || !e.blockedURI.startsWith(new URL(api).origin)) return;
+  blocked = true; $('bnote').textContent = NOPE;
+  if (me && me.done && !me.sent) { $('sent').textContent = NOPE; $('retry').hidden = true; }
+});
+const NOPE = 'This preview can\u2019t connect to the leaderboard. Open the page in Safari or Chrome instead.';
+const secs = ms => (ms / 1000).toFixed(1) + ' s';
+const drawBoard = list => {
+  const mine = me && me.entry ? me.entry.id : '', where = r => r.table_no ? 'Table ' + esc(r.table_no) : '&nbsp;';
+  const top = list.slice(0, 3);
+  $('podium').innerHTML = [1, 0, 2].map(i => top[i] ? `<div class="p${i + 1}"><span class="big">${i + 1}</span><span><b>${esc(top[i].name)}${top[i].id === mine ? ' (you)' : ''}</b><br><small>${where(top[i])}</small></span><b>${+top[i].score}</b></div>` : '<span></span>').join('');
+  const row = i => { const r = list[i]; return `<li class="${r.id === mine ? 'me' : ''}"><span>${i + 1}</span><b>${esc(r.name)}${r.id === mine ? ' (you)' : ''}<small>${r.table_no ? where(r) + ', ' : ''}${secs(r.ms)}</small></b><span class="pts">${+r.score}</span></li>`; };
+  const my = list.findIndex(r => r.id === mine), out = [];
+  for (let i = 3; i < Math.min(list.length, 15); i++) out.push(row(i));
+  if (my >= 15) out.push(row(my));
+  $('rows').innerHTML = out.join('');
+};
+const loadBoard = async () => {
+  if (!live) {
+    const list = samples.concat(me && me.entry ? [me.entry] : []).sort((a, b) => b.score - a.score || a.ms - b.ms);
+    drawBoard(list);
+    $('bnote').textContent = 'Sample names. Scores from other phones appear once the leaderboard is connected.';
+    return;
+  }
+  try {
+    const r = await timed(api + '?select=id,name,table_no,score,ms&order=score.desc,ms.asc&limit=1000', { headers: head });
+    if (!r.ok) throw 0;
+    const list = await r.json();
+    drawBoard(list);
+    $('bnote').textContent = list.length ? list.length + (list.length === 1 ? ' guest has' : ' guests have') + ' played. Ties go to the faster player.' : 'Nobody has played yet. Be the first.';
+  } catch { $('bnote').textContent = blocked ? NOPE : 'Can\u2019t reach the leaderboard right now. Trying again shortly.'; }
+};
+
+/* ---------- quiz ---------- */
+const N = W.quiz.length;
+let me = store.get('game');               // survives a refresh or a locked phone
+if (me && !me.done && me.i >= N) me = null;
+const save = () => store.set('game', me);
+$('rules').textContent = `${N} questions, 100 points each. If scores tie, the faster player wins${W.onePlayPerPhone ? '. One go per phone, so make it count' : ''}.`;
+const newId = () => ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+
+const show = id => ['intro', 'play', 'done'].forEach(x => $(x).hidden = x !== id);
+const ask = focus => {
+  show('play');
+  const q = W.quiz[me.i], picked = me.pick;
+  $('count').textContent = `Question ${me.i + 1} of ${N}`;
+  $('fill').style.width = (me.i + (picked != null ? 1 : 0)) / N * 100 + '%';
+  $('ask').textContent = q.q;
+  $('opts').innerHTML = q.options.map((o, i) => {
+    const c = picked == null ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
+    const t = c === 'right' ? 'Correct answer' : c === 'wrong' ? 'Your pick' : '';
+    return `<button type="button" data-i="${i}" class="${c}" ${picked != null ? 'disabled' : ''}>${esc(o)}${t ? `<small>${t}</small>` : ''}</button>`;
+  }).join('');
+  $('say').textContent = picked == null ? '' : (picked === q.answer ? 'Yes! 100 points.' : 'Not this time.') + (q.fact ? ' ' + q.fact : '');
+  $('next').hidden = picked == null;
+  $('next').textContent = me.i + 1 < N ? 'Next question' : 'See my score';
+  if (focus) { $('ask').focus({ preventScroll: true }); $('quiz').scrollIntoView(); }
+};
+const finish = focus => {
+  show('done');
+  const e = me.entry, right = e.score / 100;
+  $('cheer').textContent = right === N ? `Perfect, ${e.name}!` : right >= N / 2 ? `Well played, ${e.name}` : `Thanks for playing, ${e.name}`;
+  $('total').textContent = e.score;
+  $('detail').textContent = `${right} of ${N} right in ${secs(e.ms)}`;
+  $('again').hidden = W.onePlayPerPhone;
+  $('sent').textContent = me.sent ? 'You\u2019re on the leaderboard.' : '';
+  if (focus) { $('cheer').focus({ preventScroll: true }); $('quiz').scrollIntoView(); }
+  if (!me.sent) send();
+};
+let sending = false;
+const send = async () => {
+  if (sending || !me || !me.entry || me.sent) return;
+  const game = me;
+  if (!live) { $('sent').textContent = 'Preview: this score stays on your phone.'; loadBoard(); return; }
+  sending = true; $('retry').hidden = true; $('sent').textContent = 'Sending your score\u2026';
+  try {
+    const r = await timed(api, { method: 'POST', headers: { ...head, Prefer: 'return=minimal' }, body: JSON.stringify(game.entry) });
+    if (!r.ok && r.status !== 409) throw 0;      // 409: an earlier try already got through
+    game.sent = true; if (me === game) { save(); $('sent').textContent = 'You\u2019re on the leaderboard.'; }
+    loadBoard();
+  } catch {
+    if (me === game) { $('sent').textContent = blocked ? NOPE : 'Your score is saved on this phone but hasn\u2019t reached the leaderboard. Check your signal.'; $('retry').hidden = blocked; }
+  }
+  sending = false;
+};
+$('retry').onclick = send;
+addEventListener('online', send);
+
+const draft = store.get('form') || {}, fromQR = new URLSearchParams(location.search).get('t');
+$('name').value = draft.name || '';
+$('table').value = (fromQR || draft.table || '').slice(0, 4);   // index.html?t=7 fills in table 7
+$('join').addEventListener('input', () => { $('err').hidden = true; store.set('form', { name: $('name').value, table: $('table').value }); });
+$('join').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) { $('err').hidden = false; $('name').focus(); return; }
+  document.activeElement.blur();
+  me = { name, table: $('table').value.trim(), i: 0, score: 0, ms: 0, pick: null, from: Date.now() };
+  save(); ask(true);
+};
+$('opts').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || me.pick != null) return;
+  me.pick = +b.dataset.i;
+  me.ms += Math.min(600000, Math.max(0, Date.now() - me.from));
+  if (me.pick === W.quiz[me.i].answer) me.score += 100;
+  save(); ask();
+  $('next').focus({ preventScroll: true });
+  $('next').scrollIntoView({ block: 'nearest' });
+};
+$('next').onclick = () => {
+  me.i++; me.pick = null; me.from = Date.now();
+  if (me.i < N) { save(); return ask(true); }
+  me.done = true;
+  me.entry = { id: newId(), name: me.name, table_no: me.table || null, score: me.score, ms: Math.round(me.ms) };
+  save(); finish(true);
+};
+$('again').onclick = () => { me = null; save(); $('name').value = ''; show('intro'); $('quiz').scrollIntoView(); };
+
+if (me && me.done) finish(); else if (me) ask(); else show('intro');
+loadBoard();
+if (live) setInterval(() => { if (!document.hidden) { loadBoard(); } }, 15000);
+
+/* ---------- bottom bar ---------- */
+const links = [...document.querySelectorAll('nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const a = links.find(l => l.hash === '#' + e.target.id);
+  if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+}), { rootMargin: '-45% 0px -54% 0px' });
+links.forEach(l => io.observe(document.querySelector(l.hash)));
+}
+</script>
+</body>
+</html>
